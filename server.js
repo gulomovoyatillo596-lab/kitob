@@ -24,11 +24,13 @@ function basicAuth(req, res, next) {
 // Protect admin page
 app.use('/admin.html', basicAuth);
 
+// Enable CORS for all routes (must be before static files!)
+app.use(cors());
+app.use(express.json());
+
 // Serve static files (frontend)
 app.use(express.static('public'));
 app.use('/uploads', express.static('uploads'));
-app.use(express.json());
-app.use(cors());
 
 // Setup Multer for file uploads
 const uploadDir = path.join(__dirname, 'uploads');
