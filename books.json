@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1,
+    "title": "Koinot sirlari",
+    "author": "Stiven Xoking",
+    "cover": "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=500&q=80",
+    "audioSrc": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+  },
+  {
+    "id": 2,
+    "title": "Samaradorlik",
+    "author": "Alisher Isaev",
+    "cover": "https://images.unsplash.com/photo-1553729459-efe14ef6055d?w=500&q=80",
+    "audioSrc": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
+  }
+]
