@@ -7,6 +7,23 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Basic Auth Middleware
+function basicAuth(req, res, next) {
+    const b64auth = (req.headers.authorization || '').split(' ')[1] || '';
+    const [login, password] = Buffer.from(b64auth, 'base64').toString().split(':');
+
+    // Default username: admin, password: admin123
+    if (login === 'admin' && password === 'admin123') {
+        return next();
+    }
+
+    res.set('WWW-Authenticate', 'Basic realm="401"');
+    res.status(401).send('Kirish uchun ruxsat kerak.');
+}
+
+// Protect admin page
+app.use('/admin.html', basicAuth);
+
 // Serve static files (frontend)
 app.use(express.static('public'));
 app.use('/uploads', express.static('uploads'));
@@ -62,7 +79,7 @@ app.get('/api/books', (req, res) => {
     res.json(getBooks());
 });
 
-app.post('/api/books', upload.fields([{ name: 'cover', maxCount: 1 }, { name: 'audio', maxCount: 1 }]), (req, res) => {
+app.post('/api/books', basicAuth, upload.fields([{ name: 'cover', maxCount: 1 }, { name: 'audio', maxCount: 1 }]), (req, res) => {
     try {
         const books = getBooks();
         const newId = books.length > 0 ? Math.max(...books.map(b => b.id)) + 1 : 1;
@@ -96,7 +113,7 @@ app.post('/api/books', upload.fields([{ name: 'cover', maxCount: 1 }, { name: 'a
     }
 });
 
-app.delete('/api/books/:id', (req, res) => {
+app.delete('/api/books/:id', basicAuth, (req, res) => {
     let books = getBooks();
     const id = parseInt(req.params.id);
     
