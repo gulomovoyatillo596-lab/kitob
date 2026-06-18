@@ -100,6 +100,11 @@
             object-fit: cover;
             border-radius: 4px;
         }
+        @media screen and (max-width: 768px) {
+            .admin-container { padding: 15px; }
+            .admin-header { flex-direction: column; gap: 10px; align-items: flex-start; }
+            table { display: block; overflow-x: auto; white-space: nowrap; }
+        }
     </style>
 </head>
 <body>

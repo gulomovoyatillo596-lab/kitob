@@ -323,3 +323,57 @@ header {
     width: 100px;
     accent-color: var(--text-primary);
 }
+
+/* Mobile Responsiveness */
+@media screen and (max-width: 768px) {
+    .app-container {
+        flex-direction: column;
+        height: auto;
+        padding-bottom: 150px;
+    }
+    
+    .sidebar {
+        width: 100%;
+        padding: 15px;
+    }
+    
+    .sidebar nav ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        justify-content: center;
+    }
+    
+    .playlists {
+        display: none;
+    }
+    
+    .main-content {
+        padding: 15px;
+    }
+    
+    .book-grid {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 15px;
+    }
+    
+    .player-container {
+        height: auto;
+        flex-wrap: wrap;
+        padding: 10px 15px;
+    }
+    
+    .now-playing {
+        width: 100%;
+        justify-content: flex-start;
+        margin-bottom: 10px;
+    }
+    
+    .player-controls {
+        width: 100%;
+    }
+    
+    .volume-control {
+        display: none;
+    }
+}
