@@ -2,9 +2,5 @@
   "appId": "com.audiobook.app",
   "appName": "audiobook-app",
   "webDir": "public",
-  "bundledWebRuntime": false,
-  "server": {
-    "url": "https://kitob-8tkz.onrender.com",
-    "cleartext": true
-  }
+  "bundledWebRuntime": false
 }

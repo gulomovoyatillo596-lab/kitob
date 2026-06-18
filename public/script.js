@@ -17,37 +17,99 @@ let currentBookIndex = -1;
 let isPlaying = false;
 let appBooks = [];
 
+const BASE_URL = 'https://kitob-8tkz.onrender.com';
+
 async function initApp() {
     try {
-        const res = await fetch('/api/books');
-        appBooks = await res.json();
+        const res = await fetch(`${BASE_URL}/api/books`);
+        let books = await res.json();
+        
+        appBooks = books.map(book => {
+            if (book.cover && book.cover.startsWith('/')) book.cover = BASE_URL + book.cover;
+            if (book.audioSrc && book.audioSrc.startsWith('/')) book.audioSrc = BASE_URL + book.audioSrc;
+            return book;
+        });
+        
+        localStorage.setItem('cachedBooks', JSON.stringify(appBooks));
         renderBooks();
     } catch (err) {
         console.error("Kitoblarni yuklab bo'lmadi:", err);
+        const cached = localStorage.getItem('cachedBooks');
+        if (cached) {
+            appBooks = JSON.parse(cached);
+            renderBooks();
+        } else {
+            alert("Internet yo'q va saqlangan kitoblar topilmadi.");
+        }
     }
 }
 
 function renderBooks() {
     bookGrid.innerHTML = '';
+    const downloaded = JSON.parse(localStorage.getItem('downloadedBooks') || '[]');
+
     appBooks.forEach((book, index) => {
+        const isDownloaded = downloaded.includes(book.id);
+        const dlIcon = isDownloaded ? '<i class="fas fa-check-circle" style="color:#1db954;"></i>' : '<i class="fas fa-download"></i>';
+
         const card = document.createElement('div');
         card.classList.add('book-card');
         card.innerHTML = `
-            <div class="cover-wrapper">
+            <div class="cover-wrapper" style="cursor:pointer;">
                 <img src="${book.cover}" alt="${book.title}">
                 <div class="play-hover">
                     <i class="fas fa-play"></i>
                 </div>
             </div>
-            <div class="book-title">${book.title}</div>
-            <div class="book-author">${book.author}</div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                <div style="overflow:hidden;">
+                    <div class="book-title">${book.title}</div>
+                    <div class="book-author">${book.author}</div>
+                </div>
+                <button class="dl-btn" style="background:none; border:none; color:var(--text-secondary); font-size:18px; cursor:pointer; padding:5px;">
+                    ${dlIcon}
+                </button>
+            </div>
         `;
-        card.addEventListener('click', () => loadAndPlayBook(index));
+        
+        card.querySelector('.cover-wrapper').addEventListener('click', () => loadAndPlayBook(index));
+        card.querySelector('.dl-btn').addEventListener('click', (e) => downloadBook(index, e));
+        
         bookGrid.appendChild(card);
     });
 }
 
-function loadAndPlayBook(index) {
+async function downloadBook(index, e) {
+    e.stopPropagation();
+    const book = appBooks[index];
+    const btn = e.currentTarget;
+    const icon = btn.querySelector('i');
+    
+    if (icon.classList.contains('fa-check-circle')) return; // Already downloaded
+    
+    icon.className = 'fas fa-spinner fa-spin';
+    
+    try {
+        const cache = await caches.open('audiobook-cache-v1');
+        await cache.add(book.audioSrc);
+        await cache.add(book.cover);
+        
+        icon.className = 'fas fa-check-circle';
+        icon.style.color = '#1db954';
+        
+        let downloaded = JSON.parse(localStorage.getItem('downloadedBooks') || '[]');
+        if (!downloaded.includes(book.id)) {
+            downloaded.push(book.id);
+            localStorage.setItem('downloadedBooks', JSON.stringify(downloaded));
+        }
+    } catch (err) {
+        console.error("Yuklashda xato:", err);
+        icon.className = 'fas fa-download';
+        alert("Yuklashda xatolik yuz berdi!");
+    }
+}
+
+async function loadAndPlayBook(index) {
     currentBookIndex = index;
     const book = appBooks[index];
 
@@ -56,7 +118,24 @@ function loadAndPlayBook(index) {
     playerTitle.textContent = book.title;
     playerAuthor.textContent = book.author;
     
-    audioEl.src = book.audioSrc;
+    const downloaded = JSON.parse(localStorage.getItem('downloadedBooks') || '[]');
+    if (downloaded.includes(book.id)) {
+        try {
+            const cache = await caches.open('audiobook-cache-v1');
+            const response = await cache.match(book.audioSrc);
+            if (response) {
+                const blob = await response.blob();
+                audioEl.src = URL.createObjectURL(blob);
+            } else {
+                audioEl.src = book.audioSrc;
+            }
+        } catch (e) {
+            audioEl.src = book.audioSrc;
+        }
+    } else {
+        audioEl.src = book.audioSrc;
+    }
+    
     playAudio();
 }
 
